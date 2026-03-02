@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from sklearn.ensemble import IsolationForest
 import json
 
@@ -39,6 +40,20 @@ def detect_anomalies(csv_file="shipping_telemetry.csv"):
         alerts_to_log.append(alert)
         
     return alerts_to_log
+
+def calculate_health_scores(file_path):
+    df = pd.read_csv(file_path)
+    
+    # Simple Predictive Logic: High vibration + High temp = Rapid Wear
+    # We normalize these to create a 'Degradation Factor'
+    temp_norm = (df['temperature_celsius'] - 2) / (8 - 2) # Assume 2-8C is normal range
+    vib_norm = df['vibration_g'] / 2.0 # Assume 2.0g is the danger threshold
+    
+    # Health starts at 100 and drops as stress increases
+    df['health_score'] = 100 - (temp_norm.abs() * 20 + vib_norm * 30)
+    df['health_score'] = df['health_score'].clip(0, 100) # Keep between 0-100
+    
+    return df[['shipment_id', 'health_score']].groupby('shipment_id').mean().to_dict()['health_score']
 
 if __name__ == "__main__":
     alerts = detect_anomalies()
