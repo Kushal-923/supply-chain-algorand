@@ -1,0 +1,6 @@
+streamlit
+pandas
+scikit-learn
+openai
+python-dotenv
+py-algorand-sdk

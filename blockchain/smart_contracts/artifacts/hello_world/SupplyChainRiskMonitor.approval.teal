@@ -1,0 +1,117 @@
+#pragma version 11
+#pragma typetrack false
+
+// algopy.arc4.ARC4Contract.approval_program() -> uint64:
+main:
+    intcblock 0 1 2
+    bytecblock "total_penalties"
+    txn ApplicationID
+    bnz main_after_if_else@2
+    // blockchain/smart_contracts/hello_world/contract.py:5
+    // self.total_penalties = UInt64(0)
+    bytec_0 // "total_penalties"
+    intc_0 // 0
+    app_global_put
+
+main_after_if_else@2:
+    // blockchain/smart_contracts/hello_world/contract.py:3
+    // class SupplyChainRiskMonitor(ARC4Contract):
+    txn NumAppArgs
+    bz main___algopy_default_create@7
+    pushbytes 0xeb0a1103 // method "log_risk_alert(pay,string,string,string)void"
+    txna ApplicationArgs 0
+    match main_log_risk_alert_route@5
+    err
+
+main_log_risk_alert_route@5:
+    // blockchain/smart_contracts/hello_world/contract.py:7
+    // @arc4.abimethod
+    txn OnCompletion
+    !
+    txn ApplicationID
+    &&
+    assert
+    b log_risk_alert
+
+main___algopy_default_create@7:
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// smart_contracts.hello_world.contract.SupplyChainRiskMonitor.log_risk_alert[routing]() -> void:
+log_risk_alert:
+    // blockchain/smart_contracts/hello_world/contract.py:7
+    // @arc4.abimethod
+    txn GroupIndex
+    intc_1 // 1
+    -
+    dup
+    gtxns TypeEnum
+    intc_1 // pay
+    ==
+    assert // transaction type is pay
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    swap
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    swap
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    swap
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    // blockchain/smart_contracts/hello_world/contract.py:15-16
+    // # Verify the deposit is exactly 1 Algo (1,000,000 microalgos)
+    // assert payment.amount == UInt64(1_000_000), "Deposit must be 1 Algo"
+    dup
+    gtxns Amount
+    dup
+    pushint 1000000
+    ==
+    assert // Deposit must be 1 Algo
+    // blockchain/smart_contracts/hello_world/contract.py:17
+    // assert payment.receiver == Global.current_application_address, "Payment must be to the contract"
+    swap
+    gtxns Receiver
+    global CurrentApplicationAddress
+    ==
+    assert // Payment must be to the contract
+    // blockchain/smart_contracts/hello_world/contract.py:19-20
+    // # Accumulate all deposits as penalties (logged immutably on-chain)
+    // self.total_penalties += payment.amount
+    intc_0 // 0
+    bytec_0 // "total_penalties"
+    app_global_get_ex
+    assert // check self.total_penalties exists
+    +
+    bytec_0 // "total_penalties"
+    swap
+    app_global_put
+    // blockchain/smart_contracts/hello_world/contract.py:7
+    // @arc4.abimethod
+    intc_1 // 1
+    return
